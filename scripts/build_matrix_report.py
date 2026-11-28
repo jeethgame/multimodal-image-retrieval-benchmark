@@ -124,7 +124,7 @@ def get_interpretation(top1: pd.DataFrame, top3: pd.DataFrame, top5: pd.DataFram
         best_combo(mrr, "MRR"),
         f"- Best overall method trend: {top1_best_method} (Top-1), {mrr_best_method} (MRR).",
         "",
-        "Note: In this run, each method has the same score across cosine/euclidean/dot_product.",
+        "Metric-isolation note: embeddings are stored as raw model outputs. Cosine normalizes only within its scorer; Euclidean distance and dot product operate on raw vectors.",
     ]
     return "\n".join(lines) + "\n"
 

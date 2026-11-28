@@ -1,4 +1,7 @@
 import os
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 import re
 import json
 from pathlib import Path
@@ -14,8 +17,6 @@ from sentence_transformers import SentenceTransformer
 
 
 # Keep model loading fully offline-safe once cached.
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,8 +96,16 @@ def validate_integrity() -> Dict[str, object]:
     manual_set = {normalize_path(x) for x in manual_paths["image_path"].tolist()}
     vlm_set = {normalize_path(x) for x in vlm_paths["image_path"].tolist()}
 
-    checks = {
-        "dataset_image_count": len(image_set),
+    def norm_summary(arr: np.ndarray) -> Dict[str, float]:
+        norms = np.linalg.norm(arr, axis=1)
+        return {
+            "min": float(norms.min()),
+            "mean": float(norms.mean()),
+            "max": float(norms.max()),
+            "std": float(norms.std()),
+        }
+
+    checks = {        "dataset_image_count": len(image_set),
         "clip_embeddings_shape": list(clip_emb.shape),
         "manual_embeddings_shape": list(manual_emb.shape),
         "vlm_embeddings_shape": list(vlm_emb.shape),
@@ -106,6 +115,11 @@ def validate_integrity() -> Dict[str, object]:
         "clip_dim": int(clip_emb.shape[1]),
         "manual_dim": int(manual_emb.shape[1]),
         "vlm_dim": int(vlm_emb.shape[1]),
+        "embedding_norms": {
+            "clip": norm_summary(clip_emb),
+            "manual": norm_summary(manual_emb),
+            "vlm": norm_summary(vlm_emb),
+        },
         "clip_vs_manual_paths_match": clip_set == manual_set,
         "manual_vs_vlm_paths_match": manual_set == vlm_set,
         "missing_from_dataset_clip": sorted(list(clip_set - image_set)),
@@ -215,6 +229,12 @@ def rank_metrics(sorted_paths: List[str], relevant_set: Set[str]) -> Dict[str, f
     }
 
 
+def remove_builtin_normalization(model: SentenceTransformer) -> None:
+    """Remove SentenceTransformer's model-level Normalize module."""
+    for name, module in list(model._modules.items()):
+        if module.__class__.__name__ == "Normalize":
+            del model._modules[name]
+
 def l2_normalize(arr: np.ndarray) -> np.ndarray:
     denom = np.linalg.norm(arr, axis=1, keepdims=True)
     denom = np.maximum(denom, 1e-12)
@@ -222,6 +242,7 @@ def l2_normalize(arr: np.ndarray) -> np.ndarray:
 
 
 def compute_scores(embeddings: np.ndarray, query_embedding: np.ndarray, similarity_metric: str) -> np.ndarray:
+    """Score raw stored vectors using only the requested metric definition."""
     if similarity_metric == "dot_product":
         return (embeddings @ query_embedding.T).reshape(-1)
 
@@ -260,6 +281,7 @@ def evaluate_all() -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, object], pd.Da
         local_files_only=True,
     )
     text_model = SentenceTransformer("all-MiniLM-L6-v2", local_files_only=True)
+    remove_builtin_normalization(text_model)
 
     per_query_rows = []
     integrity = validate_integrity()
@@ -432,17 +454,36 @@ def make_charts(metrics_df: pd.DataFrame, per_query_df: pd.DataFrame) -> None:
     plt.savefig(CHARTS_DIR / "methodology_diagram.png", dpi=220)
     plt.close()
 
-    # Extra: category-wise Top-1 by method for analysis visuals (dot-product slice)
+    # Category-wise comparison: Top-1 and MRR (dot-product slice)
     cat_source = per_query_df[per_query_df["similarity_metric"] == "dot_product"]
-    cat_table = cat_source.groupby(["category", "method"], as_index=False)["top1"].mean()
-    pivot = cat_table.pivot(index="category", columns="method", values="top1").fillna(0)
-    pivot.plot(kind="bar", figsize=(9, 5))
-    plt.title("Top-1 Accuracy by Query Category (Dot Product)")
-    plt.ylabel("Top-1 Accuracy")
-    plt.ylim(0, 1)
-    plt.tight_layout()
-    plt.savefig(CHARTS_DIR / "category_top1_comparison.png", dpi=220)
-    plt.close()
+    cat_table = cat_source.groupby(["category", "method"], as_index=False)[["top1", "mrr"]].mean()
+    category_order = ["Food", "Ambience", "Dining Experience"]
+    colors = {"CLIP": "#2563eb", "Manual": "#16a34a", "VLM": "#f59e0b"}
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), sharey=True)
+    x = np.arange(len(category_order))
+    width = 0.24
+    for ax, metric, title in zip(
+        axes,
+        ["top1", "mrr"],
+        ["Top-1 Accuracy by Query Category", "MRR by Query Category"],
+    ):
+        for offset, method in zip([-width, 0, width], METHOD_ORDER):
+            method_data = cat_table[cat_table["method"] == method].set_index("category")
+            values = [float(method_data.loc[c, metric]) for c in category_order]
+            bars = ax.bar(x + offset, values, width, label=method, color=colors[method])
+            ax.bar_label(bars, labels=[f"{v * 100:.1f}%" if metric == "top1" else f"{v:.3f}" for v in values], padding=3, fontsize=8)
+        ax.set_title(title, weight="bold")
+        ax.set_xticks(x)
+        ax.set_xticklabels(category_order, rotation=12, ha="right")
+        ax.set_ylim(0, 1.08)
+        ax.grid(axis="y", alpha=0.2)
+    axes[0].set_ylabel("Score (higher is better)")
+    axes[1].legend(title="Method", loc="upper right")
+    fig.suptitle("Category-wise Retrieval Performance (Dot Product)", fontsize=14, weight="bold")
+    fig.text(0.5, 0.01, "Food: 15 queries | Ambience: 5 queries | Dining Experience: 5 queries", ha="center", fontsize=9)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.94))
+    fig.savefig(CHARTS_DIR / "category_performance_comparison.png", dpi=220)
+    plt.close(fig)
 
 
 def build_analysis(metrics_df: pd.DataFrame, per_query_df: pd.DataFrame) -> Dict[str, object]:
@@ -564,6 +605,8 @@ The project objective is to compare multimodal and text-based retrieval quality 
 ## Experimental Setup
 - Runtime mode: offline-safe model loading (`local_files_only=True`)
 - Similarities: cosine, euclidean, dot product
+- Embedding storage: raw, unnormalized model outputs
+- Metric isolation: L2 normalization is applied only inside cosine scoring; Euclidean distance and dot product use raw vectors
 - Top-K reported at K = 1, 3, 5
 - Query count: {per_query_df['query'].nunique()}
 
@@ -589,6 +632,10 @@ MRR Matrix:
   - MRR: **{analysis["manual_vs_vlm"]["mrr_delta"]:+.4f}**
 
 Category-level behavior (dot-product):
+
+![Category Performance Comparison](charts/category_performance_comparison.png)
+*Figure: Under raw dot product, VLM leads food queries, Manual leads ambience queries, and Manual has the highest dining-experience MRR.*
+
 {category_table_md}
 
 ## Failure Analysis (dot-product)
@@ -607,6 +654,7 @@ The benchmark now reports all 3 methods across all 3 similarity metrics (3x3), w
     metrics_html = metrics_df.round(4).to_html(index=False, classes="table")
     matrix_top1_html = matrix_top1_df.round(4).to_html(index=False, classes="table")
     matrix_mrr_html = matrix_mrr_df.round(4).to_html(index=False, classes="table")
+    category_html = analysis["by_category"].round(4).to_html(index=False, classes="table")
 
     report_html = f"""<!doctype html>
 <html lang="en">
@@ -634,6 +682,11 @@ The benchmark now reports all 3 methods across all 3 similarity metrics (3x3), w
 
   <h2>3x3 Matrix (MRR)</h2>
   {matrix_mrr_html}
+
+  <h2>Category-wise Performance</h2>
+  <img src="charts/category_performance_comparison.png" alt="Category-wise retrieval performance" style="max-width:100%;height:auto;" />
+  <p>Under raw dot product, VLM leads food queries, Manual leads ambience queries, and Manual has the highest dining-experience MRR.</p>
+  {category_html}
 </body>
 </html>
 """
@@ -651,6 +704,10 @@ Each method is evaluated with three similarity metrics:
 - cosine
 - euclidean
 - dot product
+
+Embeddings are stored without L2 normalization. Cosine similarity performs its
+own normalization at scoring time, while Euclidean distance and dot product use
+the raw model vectors so their rankings remain mathematically distinct.
 
 ## Execution Instructions
 ```bash

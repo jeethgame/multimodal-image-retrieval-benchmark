@@ -1,0 +1,382 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=0.82in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{graphicx,booktabs,array,tabularx,float,caption,enumitem}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb,fancyhdr,titlesec,hyperref,microtype,ragged2e}
+\usepackage[section]{placeins}
+
+\graphicspath{{../results/charts/}{../results/3x3_matrix_report/diagrams/}}
+\definecolor{navy}{HTML}{12304A}
+\definecolor{blue}{HTML}{1E5B8C}
+\definecolor{lightblue}{HTML}{EAF3F9}
+\definecolor{lightgray}{HTML}{F2F4F6}
+\definecolor{green}{HTML}{1F7A4D}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+\setlist{topsep=0.25em,itemsep=0.2em,parsep=0pt}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue}}{\thesubsection}{0.7em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Image Retrieval Benchmark}
+\fancyhead[R]{\small Project Report}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcommand{\best}[1]{\cellcolor{lightblue}\textbf{#1}}
+\newcommand{\reportfigure}[3][0.88]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1\textwidth]{#2}
+    \caption{#3}
+  \end{figure}}
+
+\begin{document}
+\justifying
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{2.0cm}
+{\color{navy}\rule{\textwidth}{1.4pt}}\\[1.0cm]
+{\Huge\bfseries\color{navy} Project Report\par}
+\vspace{0.45cm}
+{\LARGE\bfseries Image Retrieval Benchmark\par}
+\vspace{0.35cm}
+{\large CLIP, Manual-Caption, and VLM-Caption Retrieval\par}
+\vspace{1.6cm}
+
+{\large\bfseries Prepared by:}\\[0.2cm]
+{\Large Prajeeth H}
+
+\vfill
+{\large\bfseries Prepared for:}\\[0.2cm]
+{\Large Zipydo Technologies Pvt. Ltd.}\\[1.0cm]
+\vfill
+{\color{navy}\rule{\textwidth}{1.4pt}}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section{Project Summary}
+
+The project developed a reproducible semantic image-retrieval benchmark for
+restaurant discovery. A user enters a natural-language query such as a dish,
+ambience requirement, or dining experience, and the system ranks 103 restaurant
+images by semantic relevance. The benchmark compares three representation
+methods---direct CLIP image embeddings, embeddings of manually written captions,
+and embeddings of VLM-generated captions---under three independent retrieval
+techniques: cosine similarity, Euclidean distance, and raw dot product.
+
+The completed evaluation covers 25 benchmark queries and reports Top-1, Top-3,
+Top-5 accuracy and Mean Reciprocal Rank (MRR) for all nine method--technique
+combinations. Manual captions with cosine similarity produced the best overall
+result: \textbf{80\% Top-1 accuracy, 88\% Top-5 accuracy, and 0.8362 MRR}.
+
+\subsection{Key Deliverables}
+\begin{itemize}
+  \item Validated dataset of 103 images from six restaurant folders.
+  \item Manual and VLM caption metadata aligned with every image path.
+  \item Three reusable embedding indexes: CLIP (512 dimensions), Manual (384), and VLM (384).
+  \item Evaluation of nine method--technique combinations over 25 queries.
+  \item Per-query results, aggregate metrics, integrity checks, charts, matrix reports, and a demo application.
+  \item Correct metric isolation: only cosine applies L2 normalization; Euclidean and dot product use raw vectors.
+\end{itemize}
+
+\section{Project Introduction}
+
+Keyword search cannot reliably retrieve images described by concepts that are
+not present in filenames. Semantic retrieval addresses this by converting both
+images or captions and user queries into vectors. A ranking technique then
+compares the query vector against the stored vectors.
+
+The project investigated two questions:
+\begin{enumerate}
+  \item Which representation best captures restaurant-search intent: direct visual features, curated human descriptions, or generated captions?
+  \item How does the choice of cosine similarity, Euclidean distance, or dot product affect ranking when each technique retains its own mathematical behavior?
+\end{enumerate}
+
+The scope included food queries, ambience queries, and dining-experience queries.
+The work was designed as a benchmark and research prototype rather than a final
+production search service.
+
+\section{Project Work}
+
+\subsection{Dataset and Metadata Preparation}
+The image corpus was organized by restaurant and checked for valid file types,
+readability, path consistency, and embedding coverage. Caption files were
+maintained with one record per image. Benchmark queries were divided into
+15 food, 5 ambience, and 5 dining-experience queries.
+
+\subsection{Representation Methods}
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[CLIP image embeddings]
+  Images were encoded directly with \texttt{openai/clip-vit-base-patch32}. Query
+  text was encoded by the paired CLIP text encoder. This method preserves direct
+  visual information without depending on captions.
+
+  \item[Manual-caption embeddings]
+  Each image-specific human-written caption was encoded with
+  \texttt{all-MiniLM-L6-v2}. This representation can explicitly include dish
+  names, ambience, context, and dining suitability.
+
+  \item[VLM-caption embeddings]
+  Existing vision-language-model-generated captions were encoded with the same
+  MiniLM model. This method reduces manual authoring effort while adding semantic
+  text to the image index.
+\end{description}
+
+\subsection{Retrieval Techniques}
+For stored vector $x$ and query vector $q$:
+\begin{align*}
+\text{Cosine}(x,q) &= \frac{x\cdot q}{\lVert x\rVert\lVert q\rVert},\\
+\text{Euclidean}(x,q) &= \lVert x-q\rVert_2,\\
+\text{DotProduct}(x,q) &= x\cdot q.
+\end{align*}
+
+Cosine ranks higher similarity first. Euclidean ranks lower distance first. Dot
+product ranks higher raw inner product first. Embeddings are stored unnormalized;
+normalization occurs only inside cosine scoring. This prevents dot product and
+Euclidean distance from collapsing into cosine-equivalent rankings.
+
+\reportfigure[0.98]{methodology_diagram.png}{End-to-end benchmark workflow}
+
+\section{Activities Performed}
+\begin{enumerate}
+  \item Studied CLIP, sentence embeddings, vector search, and retrieval metrics.
+  \item Collected, organized, renamed, and validated restaurant images.
+  \item Prepared and reviewed manual captions and aligned VLM captions.
+  \item Generated CLIP, Manual, and VLM embedding indexes with matching path files.
+  \item Created benchmark queries and transparent silver relevance sets.
+  \item Implemented cosine, Euclidean, and dot-product scoring independently.
+  \item Calculated Top-1, Top-3, Top-5, MRR, category results, and failure cases.
+  \item Added integrity checks for shapes, dimensions, image counts, and path coverage.
+  \item Built charts, 3x3 matrix reports, HTML/Markdown reports, and a retrieval demo.
+  \item Audited normalization, regenerated all embeddings, and rebuilt every downstream result.
+\end{enumerate}
+
+\section{Evaluation Metrics}
+
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[Top-1 Accuracy]
+  Percentage of queries for which the first ranked image is relevant.
+  \item[Top-3 Accuracy]
+  Percentage of queries with at least one relevant image in ranks 1--3.
+  \item[Top-5 Accuracy]
+  Percentage of queries with at least one relevant image in ranks 1--5.
+  \item[Mean Reciprocal Rank (MRR)]
+  Average reciprocal rank of the first relevant result:
+  $\mathrm{MRR}=\frac{1}{Q}\sum_{i=1}^{Q}\frac{1}{r_i}$.
+  It rewards methods that place the first relevant result close to rank 1.
+\end{description}
+
+All accuracy values below are based on 25 queries; therefore, one successful
+query changes aggregate accuracy by four percentage points.
+
+\section{Results}
+
+\subsection{Complete Nine-Combination Results}
+\begin{table}[H]
+\centering
+\small
+\caption{Accuracy and MRR for every method and retrieval technique}
+\begin{tabular}{llrrrr}
+\toprule
+Method & Technique & Top-1 & Top-3 & Top-5 & MRR\\
+\midrule
+CLIP & Cosine & 36\% & 52\% & 72\% & 0.5057\\
+CLIP & Euclidean & 24\% & 48\% & 52\% & 0.3945\\
+CLIP & Dot product & 40\% & 60\% & 76\% & 0.5351\\
+\midrule
+Manual & Cosine & \textbf{80\%} & \textbf{84\%} & \textbf{88\%} & \textbf{0.8362}\\
+Manual & Euclidean & 72\% & 76\% & 84\% & 0.7612\\
+Manual & Dot product & 68\% & 80\% & \textbf{88\%} & 0.7652\\
+\midrule
+VLM & Cosine & 64\% & 68\% & 76\% & 0.6952\\
+VLM & Euclidean & 64\% & 72\% & 72\% & 0.6908\\
+VLM & Dot product & 64\% & 68\% & 76\% & 0.6894\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{3x3 Metric Matrices}
+Rows are representation methods; columns are retrieval techniques.
+
+\begin{table}[H]
+\centering
+\caption{3x3 matrix---Top-1 accuracy}
+\begin{tabularx}{0.78\textwidth}{lYYY}
+\toprule
+Method & Cosine & Euclidean & Dot product\\
+\midrule
+CLIP & 36\% & 24\% & 40\%\\
+Manual & \best{80\%} & 72\% & 68\%\\
+VLM & 64\% & 64\% & 64\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{3x3 matrix---Top-3 accuracy}
+\begin{tabularx}{0.78\textwidth}{lYYY}
+\toprule
+Method & Cosine & Euclidean & Dot product\\
+\midrule
+CLIP & 52\% & 48\% & 60\%\\
+Manual & \best{84\%} & 76\% & 80\%\\
+VLM & 68\% & 72\% & 68\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{3x3 matrix---Top-5 accuracy}
+\begin{tabularx}{0.78\textwidth}{lYYY}
+\toprule
+Method & Cosine & Euclidean & Dot product\\
+\midrule
+CLIP & 72\% & 52\% & 76\%\\
+Manual & \best{88\%} & 84\% & \best{88\%}\\
+VLM & 76\% & 72\% & 76\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{3x3 matrix---Mean Reciprocal Rank}
+\begin{tabularx}{0.78\textwidth}{lYYY}
+\toprule
+Method & Cosine & Euclidean & Dot product\\
+\midrule
+CLIP & 0.5057 & 0.3945 & 0.5351\\
+Manual & \best{0.8362} & 0.7612 & 0.7652\\
+VLM & 0.6952 & 0.6908 & 0.6894\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\subsection{Method-wise Accuracy by Retrieval Technique}
+
+\subsubsection*{CLIP Method}
+\begin{table}[H]\centering
+\caption{CLIP accuracy for each technique}
+\begin{tabular}{lrrrr}\toprule
+Technique & Top-1 & Top-3 & Top-5 & MRR\\\midrule
+Cosine & 36\% & 52\% & 72\% & 0.5057\\
+Euclidean & 24\% & 48\% & 52\% & 0.3945\\
+Dot product & \textbf{40\%} & \textbf{60\%} & \textbf{76\%} & \textbf{0.5351}\\
+\bottomrule\end{tabular}
+\end{table}
+Within CLIP, raw dot product was strongest on every reported measure. It improved
+Top-1 by 4 points and MRR by 0.0294 over cosine.
+
+\subsubsection*{Manual-Caption Method}
+\begin{table}[H]\centering
+\caption{Manual-caption accuracy for each technique}
+\begin{tabular}{lrrrr}\toprule
+Technique & Top-1 & Top-3 & Top-5 & MRR\\\midrule
+Cosine & \textbf{80\%} & \textbf{84\%} & \textbf{88\%} & \textbf{0.8362}\\
+Euclidean & 72\% & 76\% & 84\% & 0.7612\\
+Dot product & 68\% & 80\% & \textbf{88\%} & 0.7652\\
+\bottomrule\end{tabular}
+\end{table}
+Cosine was the strongest Manual-caption technique overall. Dot product matched
+cosine at Top-5 but ranked the first relevant result later on average.
+
+\subsubsection*{VLM-Caption Method}
+\begin{table}[H]\centering
+\caption{VLM-caption accuracy for each technique}
+\begin{tabular}{lrrrr}\toprule
+Technique & Top-1 & Top-3 & Top-5 & MRR\\\midrule
+Cosine & \textbf{64\%} & 68\% & \textbf{76\%} & \textbf{0.6952}\\
+Euclidean & \textbf{64\%} & \textbf{72\%} & 72\% & 0.6908\\
+Dot product & \textbf{64\%} & 68\% & \textbf{76\%} & 0.6894\\
+\bottomrule\end{tabular}
+\end{table}
+All three techniques tied at 64\% Top-1 for VLM. Cosine achieved the best MRR,
+Euclidean the best Top-3, and cosine/dot product the best Top-5.
+
+\reportfigure[0.73]{matrix_mrr_heatmap.png}{MRR across the 3x3 method--technique matrix}
+
+\section{Analysis}
+
+\subsection{Representation Analysis}
+Manual captions ranked first in all three technique columns by MRR. Their advantage
+was greatest for queries requiring explicit dish or contextual language. VLM
+captions provided competitive food retrieval with less manual authoring, while
+CLIP offered an independent visual baseline that does not depend on caption quality.
+
+Under raw dot product, category Top-1 results showed VLM leading food queries at
+93.3\%, Manual leading ambience queries at 60\%, and Manual and VLM tying at 40\%
+for dining-experience queries. Manual had the better dining-experience MRR
+(0.5128 versus 0.4569).
+
+\reportfigure[0.96]{category_performance_comparison.png}{Category performance under raw dot-product scoring}
+
+\subsection{Technique Analysis}
+The differentiated scores confirm that the normalization correction worked.
+Vector norms vary across the stored indexes: CLIP norm standard deviation is
+0.3703, Manual 0.7210, and VLM 0.5216. Consequently, dot product includes vector
+magnitude, Euclidean measures raw-space proximity, and cosine measures direction.
+
+No single retrieval technique was best for every representation. Dot product was
+best for CLIP, cosine was best for Manual, and the VLM results were mixed. The
+technique should therefore be selected together with the representation rather
+than treated as an interchangeable post-processing choice.
+
+\subsection{Limitations}
+\begin{itemize}
+  \item The dataset contains only 103 images and may not represent production diversity.
+  \item The benchmark contains 25 queries, so one query moves accuracy by four points.
+  \item Relevance sets are silver labels derived from existing captions and category rules, not independent human judgments.
+  \item Because captions contribute to relevance construction, caption-based methods may receive some evaluation advantage.
+  \item Latency, memory use, throughput, and online user satisfaction were not benchmarked.
+\end{itemize}
+
+\section{Inferences}
+\begin{enumerate}
+  \item \textbf{Best current configuration:} Manual captions with cosine similarity provide the strongest overall retrieval quality.
+  \item \textbf{Visual retrieval behavior:} CLIP benefits from raw dot product on this dataset, reaching 40\% Top-1 and 0.5351 MRR.
+  \item \textbf{Automation opportunity:} VLM captions are promising for scalable food retrieval, especially under dot product.
+  \item \textbf{Context matters:} Human captions remain valuable for ambience and experience concepts that are difficult to infer visually.
+  \item \textbf{Metrics are not interchangeable:} Preserving raw magnitude exposes real ranking differences among cosine, Euclidean, and dot product.
+  \item \textbf{Current results are directional:} Independent human relevance labels are required before treating the ranking as a production decision.
+\end{enumerate}
+
+\section{Conclusion}
+The project delivered a complete, reproducible restaurant-image retrieval benchmark
+covering three representations, three retrieval techniques, and four evaluation
+measures. Manual-caption embeddings with cosine similarity were the strongest
+overall, while CLIP with dot product and VLM food retrieval showed useful complementary
+behavior. The work also demonstrated why metric-specific preprocessing is essential:
+raw storage and cosine-only normalization produced meaningful differences that were
+hidden when every vector was normalized in advance.
+
+The resulting scripts, embeddings, per-query outputs, integrity checks, charts,
+and reports provide a practical foundation for the next evaluation cycle and for
+future integration into a restaurant discovery system.
+
+\section{Recommendations}
+\begin{enumerate}
+  \item Create an independently human-annotated relevance set with at least two reviewers and disagreement resolution.
+  \item Expand the dataset to include more restaurant categories and difficult lighting conditions.
+  \item Experiment with hybrid search combining CLIP visual features with manual-caption text embeddings.
+  \item Implement an interactive web UI where mentors can evaluate live queries and provide feedback.
+\end{enumerate}
+
+\end{document}

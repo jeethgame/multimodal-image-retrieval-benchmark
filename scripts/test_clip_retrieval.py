@@ -1,11 +1,12 @@
 import os
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 import torch
 import numpy as np
 import pandas as pd
 from transformers import CLIPProcessor, CLIPModel
 
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -51,14 +52,9 @@ with torch.no_grad():
     else:
         query_embedding = text_features
 
-query_embedding = query_embedding / torch.norm(
-    query_embedding,
-    dim=-1,
-    keepdim=True
-)
-
 query_embedding = query_embedding.cpu().numpy()
 
+# Raw dot product: neither stored image vectors nor the query vector is normalized.
 scores = embeddings @ query_embedding.T
 scores = scores.squeeze()
 

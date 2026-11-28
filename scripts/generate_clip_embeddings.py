@@ -1,9 +1,14 @@
+import os
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 from pathlib import Path
 import torch
 import numpy as np
 import pandas as pd
 from PIL import Image
 from transformers import CLIPProcessor, CLIPModel
+
 
 # ---------------------------
 # Paths
@@ -25,11 +30,14 @@ print(f"Using device: {device}")
 print("Loading CLIP model...")
 
 model = CLIPModel.from_pretrained(
-    "openai/clip-vit-base-patch32"
+    "openai/clip-vit-base-patch32",
+    local_files_only=True,
+    use_safetensors=False,
 ).to(device)
 
 processor = CLIPProcessor.from_pretrained(
-    "openai/clip-vit-base-patch32"
+    "openai/clip-vit-base-patch32",
+    local_files_only=True,
 )
 
 print("CLIP loaded successfully")
@@ -88,12 +96,6 @@ for idx, img_path in enumerate(image_paths, start=1):
                     raise ValueError(
                         f"Unexpected output type: {type(features)}"
                     )
-
-        features = features / torch.norm(
-            features,
-            dim=-1,
-            keepdim=True
-        )
 
         embeddings.append(
             features.cpu().numpy()[0]

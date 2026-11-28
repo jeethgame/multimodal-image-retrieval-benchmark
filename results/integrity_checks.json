@@ -18,6 +18,26 @@
   "clip_dim": 512,
   "manual_dim": 384,
   "vlm_dim": 384,
+  "embedding_norms": {
+    "clip": {
+      "min": 9.039116859436035,
+      "mean": 10.247088432312012,
+      "max": 11.404967308044434,
+      "std": 0.37026938796043396
+    },
+    "manual": {
+      "min": 4.3022565841674805,
+      "mean": 6.003573894500732,
+      "max": 8.00596809387207,
+      "std": 0.720984160900116
+    },
+    "vlm": {
+      "min": 4.111815452575684,
+      "mean": 5.455196857452393,
+      "max": 6.491827011108398,
+      "std": 0.5216018557548523
+    }
+  },
   "clip_vs_manual_paths_match": true,
   "manual_vs_vlm_paths_match": true,
   "missing_from_dataset_clip": [],

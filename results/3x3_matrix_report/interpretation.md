@@ -6,10 +6,10 @@ Easy reading guide:
 - Higher value means better retrieval.
 
 Key findings:
-- Best Top-1: Manual + cosine = 0.6800
-- Best Top-3: Manual + cosine = 0.8000
-- Best Top-5: CLIP + cosine = 0.8000
-- Best MRR: Manual + cosine = 0.7419
+- Best Top-1: Manual + cosine = 0.8000
+- Best Top-3: Manual + cosine = 0.8400
+- Best Top-5: Manual + cosine = 0.8800
+- Best MRR: Manual + cosine = 0.8362
 - Best overall method trend: Manual (Top-1), Manual (MRR).
 
-Note: In this run, each method has the same score across cosine/euclidean/dot_product.
+Metric-isolation note: embeddings are stored as raw model outputs. Cosine normalizes only within its scorer; Euclidean distance and dot product operate on raw vectors.

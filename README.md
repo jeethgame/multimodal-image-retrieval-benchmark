@@ -11,27 +11,26 @@ Each method is evaluated with three similarity metrics:
 - euclidean
 - dot product
 
-## Primary Deliverable: 3x3 Matrix Report
-Main output folder:
-- `results/3x3_matrix_report/`
-
-Inside this folder:
-- `matrices/matrix_top1_accuracy.csv`
-- `matrices/matrix_top3_accuracy.csv`
-- `matrices/matrix_top5_accuracy.csv`
-- `matrices/matrix_mrr.csv`
-- `diagrams/matrix_top1_accuracy_heatmap.png`
-- `diagrams/matrix_top3_accuracy_heatmap.png`
-- `diagrams/matrix_top5_accuracy_heatmap.png`
-- `diagrams/matrix_mrr_heatmap.png`
+Embeddings are stored without L2 normalization. Cosine similarity performs its
+own normalization at scoring time, while Euclidean distance and dot product use
+the raw model vectors so their rankings remain mathematically distinct.
 
 ## Execution Instructions
 ```bash
 python scripts/evaluate_methods.py
 ```
 
-## Additional Outputs
+Generated outputs:
 - `results/metrics.csv` (all 9 method-metric combinations)
+- `results/metrics_matrix_top1.csv` (3x3 matrix)
+- `results/metrics_matrix_mrr.csv` (3x3 matrix)
 - `results/per_query_results.csv`
 - `results/final_report.md`
 - `results/final_report.html`
+
+## 3x3 MRR Matrix
+| method | cosine | euclidean | dot_product |
+| --- | --- | --- | --- |
+| CLIP | 0.5057 | 0.3945 | 0.5351 |
+| Manual | 0.8362 | 0.7612 | 0.7652 |
+| VLM | 0.6952 | 0.6908 | 0.6894 |

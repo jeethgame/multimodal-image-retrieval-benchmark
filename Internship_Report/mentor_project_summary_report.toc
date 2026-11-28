@@ -1,0 +1,20 @@
+\contentsline {section}{\numberline {1}Project Summary}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Key Deliverables}{2}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Project Introduction}{2}{section.2}%
+\contentsline {section}{\numberline {3}Project Work}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Dataset and Metadata Preparation}{2}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Representation Methods}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Retrieval Techniques}{3}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Activities Performed}{3}{section.4}%
+\contentsline {section}{\numberline {5}Evaluation Metrics}{4}{section.5}%
+\contentsline {section}{\numberline {6}Results}{4}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Complete Nine-Combination Results}{4}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}3x3 Metric Matrices}{4}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Method-wise Accuracy by Retrieval Technique}{6}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Analysis}{7}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Representation Analysis}{7}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Technique Analysis}{7}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Limitations}{8}{subsection.7.3}%
+\contentsline {section}{\numberline {8}Inferences}{8}{section.8}%
+\contentsline {section}{\numberline {9}Conclusion}{8}{section.9}%
+\contentsline {section}{\numberline {10}Recommendations}{8}{section.10}%

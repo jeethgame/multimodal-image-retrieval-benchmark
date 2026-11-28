@@ -1,7 +1,19 @@
+import os
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
+
+
+
+def remove_builtin_normalization(model: SentenceTransformer) -> None:
+    """Remove model-level L2 normalization so saved vectors retain magnitude."""
+    for name, module in list(model._modules.items()):
+        if module.__class__.__name__ == "Normalize":
+            del model._modules[name]
 
 # ---------------------------
 # Paths
@@ -41,8 +53,10 @@ print(
 )
 
 model = SentenceTransformer(
-    "all-MiniLM-L6-v2"
+    "all-MiniLM-L6-v2",
+    local_files_only=True,
 )
+remove_builtin_normalization(model)
 
 print(
     "Model loaded"
@@ -57,7 +71,9 @@ embeddings = model.encode(
     batch_size=32,
     show_progress_bar=True,
     convert_to_numpy=True,
-    normalize_embeddings=True
+    # Preserve raw vector magnitudes. Cosine normalization belongs in the
+    # cosine scorer; dot product and Euclidean distance use raw vectors.
+    normalize_embeddings=False
 )
 
 print(

@@ -1,0 +1,583 @@
+Department of Artificial Intelligence and Machine Learning
+
+                          INTERNSHIP REPORT
+                                        ON
+
+   IMAGE RETRIEVAL BENCHMARK FOR ZIPYDO
+
+                          Internship Organization:
+                         Zipydo Technologies
+                            Internship Duration:
+
+                         10 June 2026­10 July 2026
+
+                                 Submitted by
+                             PRAJEETH H
+                     Register Number: 312324247075
+        B.Tech­Artificial Intelligence and Machine Learning
+
+                                Academic Year
+                                   2025­2026
+Acknowledgement
+
+I would like to express my sincere gratitude to Zipydo for providing me with the opportunity to
+undergo my internship in the field of machine learning and information retrieval. This intern-
+ship has been a valuable learning experience that helped me enhance my technical knowledge,
+programming skills, and professional understanding of image retrieval systems and software
+development.
+
+    I am deeply thankful to my mentors, guides, and the entire team at Zipydo for their con-
+tinuous guidance, support, and encouragement throughout the internship period. Their expert
+mentoring, constructive feedback, and practical insights into deep learning embeddings, bench-
+mark design, retrieval strategies, and evaluation metrics played a significant role in improving
+my technical competencies and confidence.
+
+    I would also like to extend my appreciation to all the team members and professionals at
+Zipydo for creating a positive and supportive learning environment. Their willingness to share
+knowledge and provide assistance whenever needed made this internship both productive and
+enriching.
+
+    Finally, I express my heartfelt thanks to my college faculty members, friends, and family
+for their constant motivation and support, which enabled me to complete this internship and
+prepare this report successfully.
+
+    Sincerely,
+Prajeeth H
+
+                                                        i
+Abstract
+
+This report presents the internship project Image Retrieval Benchmark for Zipydo. It com-
+pares direct CLIP image embeddings, manual-caption embeddings, and vision-language-model-
+generated caption embeddings. Each method is tested using cosine similarity, Euclidean dis-
+tance, and dot-product scoring.
+
+    The benchmark uses 103 images from six restaurant categories and 25 prompts covering
+food, ambience, and dining experiences. The caption-based approaches achieved better Top-1
+accuracy and Mean Reciprocal Rank (MRR) than direct CLIP image embeddings, with cosine
+Top-5 accuracy reaching 72% for CLIP, 88% for Manual captions, and 76% for VLM cap-
+tions. The completed system provides a reproducible framework for generating embeddings,
+retrieving relevant images, measuring performance, and presenting the results through tables
+and charts.
+
+                                                        ii
+Contents
+
+Acknowledgement                    i
+
+Abstract                           ii
+
+1 Introduction                     1
+
+1.1 Internship Background . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+1.2 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+1.3 Significance and Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+2 Company Profile                  2
+
+2.1 Company Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+
+2.2 Products and Services . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+
+2.3 Core Activities and Business Reach . . . . . . . . . . . . . . . . . . . . . . . 2
+
+2.4 Department Worked With . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+
+3 Internship Activities            3
+
+3.1 Weekly Activity Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+
+3.2 Meetings, Reviews, and Industrial Practice . . . . . . . . . . . . . . . . . . . . 4
+
+3.3 Software and Technologies Used . . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+3.4 Project Work: Image Retrieval Benchmark . . . . . . . . . . . . . . . . . . . . 5
+
+          3.4.1 Problem Definition and Dataset . . . . . . . . . . . . . . . . . . . . . 5
+
+          3.4.2 Methodology and Workflow . . . . . . . . . . . . . . . . . . . . . . . 5
+
+          3.4.3 Similarity and Evaluation Metrics . . . . . . . . . . . . . . . . . . . . 6
+
+          3.4.4 Implementation and Validation . . . . . . . . . . . . . . . . . . . . . . 6
+
+          3.4.5 Results and Discussion . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+          3.4.6 Sample Retrieval Outcomes and Failure Analysis . . . . . . . . . . . . 9
+
+4 Learning Outcomes                11
+
+4.1 Technical and Engineering Learning . . . . . . . . . . . . . . . . . . . . . . . 11
+
+4.2 Software and Research Skills . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+4.3 Professional Skills and Industrial Exposure . . . . . . . . . . . . . . . . . . . 11
+
+5 Challenges and Suggestions       12
+
+5.1 Challenges Faced and Solutions . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+5.2 Suggestions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+5.3 Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+6 Conclusion                       13
+
+References                         14
+
+                              iii
+Chapter 1: Introduction
+1.1 Internship Background
+
+The internship at Zipydo Technologies Pvt. Ltd. provided practical exposure to artificial intel-
+ligence, computer vision, and machine-learning-based information retrieval. The work focused
+on building and evaluating an image retrieval benchmark for restaurant images. It connected
+academic concepts such as feature extraction, vector-space representation, similarity measure-
+ment, and experimental evaluation with a production-oriented software workflow.
+
+    I completed the internship with the AI Research and Development Team, focusing on Com-
+puter Vision and Machine Learning. During the project, I prepared and validated the dataset,
+generated multiple types of embeddings, implemented retrieval methods, evaluated their per-
+formance, verified the outputs, and presented the findings through tables and visual reports.
+
+1.2 Objectives
+
+   1. Understand modern image retrieval and embedding-based search systems.
+   2. Prepare and validate a structured restaurant image dataset.
+   3. Generate CLIP image embeddings and caption-based text embeddings.
+   4. Implement cosine similarity, dot product, and Euclidean distance for retrieval.
+   5. Compare retrieval methods using Top-k accuracy and Mean Reciprocal Rank (MRR).
+   6. Apply reproducible development, version-control, testing, and documentation practices.
+   7. Improve technical communication through mentor reviews and a final presentation.
+
+1.3 Significance and Scope
+
+Semantic image retrieval is useful when a user searches for meaning rather than an exact file-
+name or visual duplicate. Restaurant discovery queries may describe a dish, ambience, buffet ar-
+rangement, interior, or dining experience. The internship project therefore examined whether di-
+rect visual embeddings or language-enriched caption embeddings better represent these queries.
+The scope included dataset preparation, preprocessing, embedding generation, similarity search,
+benchmark evaluation, integrity checks, visualization, and technical reporting.
+
+                                                        1
+Chapter 2: Company Profile
+2.1 Company Overview
+
+Zipydo Technologies Pvt. Ltd. is a Bengaluru-based artificial intelligence company special-
+izing in Generative AI, Computer Vision, Agentic AI, and enterprise AI solutions [6]. The
+company develops intelligent applications that help businesses automate workflows, analyze
+data, and integrate AI into practical systems.
+
+2.2 Products and Services
+
+     · AI consulting and strategy, Generative AI solutions, and enterprise AI automation.
+     · Agentic AI applications and Model Context Protocol (MCP) integration.
+     · Computer vision, full-stack AI applications, and data analytics solutions.
+     · 4SEE: described by the company as an AI-powered "Chat with Data" platform [6].
+     · ZipVision: described by the company as a video analytics platform [6].
+
+2.3 Core Activities and Business Reach
+
+The company's core activities include artificial intelligence research and development, machine
+learning, computer vision, enterprise AI integration, full-stack AI applications, and data analyt-
+ics. Through these services and products, Zipydo supports organizations in adopting AI-based
+solutions for real-world business requirements [6].
+
+2.4 Department Worked With
+
+I worked with the AI Research and Development Team (Computer Vision and Machine
+Learning). Through discussions with the team, I improved my understanding of embeddings,
+similarity search, experiment design, result interpretation, and technical documentation.
+
+                                                        2
+Chapter 3: Internship Activities
+3.1 Weekly Activity Summary
+
+The activity schedule below follows the official internship period from 10 June to 10 July 2026.
+Partial opening and closing weeks are shown using their actual date ranges.
+
+             Table 3.1: Week-wise internship activities from 10 June to 10 July 2026
+
+Period      Activities                                     Main tools
+Week 1
+10­14 June  Company induction and project orientation      Python, VS Code,
+            study of embedding models, CLIP                Git, GitHub
+Week 2      architecture, image retrieval, and similarity
+15­21 June  search development-environment setup.
+
+Week 3      Restaurant image collection folder             Python, Pillow,
+22­28 June  organization image-quality validation          NumPy, Pandas
+            identification and removal of corrupted
+Week 4      files.
+29 June­5
+July        CLIP embedding generation                      PyTorch,
+            preprocessing-pipeline implementation          Transformers,
+Week 5      storage of embeddings as NumPy arrays          CLIP, NumPy
+6­10 July   image-metadata creation.
+
+            Similarity-search implementation               Scikit-learn,
+            comparison of cosine similarity, dot           NumPy, Python
+            product, and Euclidean distance retrieval
+            evaluation and initial benchmark
+            experiments.
+
+            Completion of benchmark comparisons and        Python, Pandas,
+            evaluation metrics retrieval-performance       GitHub, charts,
+            analysis documentation, final report           reports
+            preparation, mentor feedback, and project
+            presentation.
+
+                                  3
+3.2 Meetings, Reviews, and Industrial Practice
+
+The internship included weekly mentor-review meetings, technical discussions on embeddings
+and similarity search, periodic progress reviews, and a final project presentation. The project
+followed an iterative development process with periodic mentor reviews. Git was used to main-
+tain the project repository and track changes to scripts and documentation.
+
+3.3 Software and Technologies Used
+
+Development:
+Python, Visual Studio Code, Git, and GitHub for implementation, version control, and reposi-
+tory management.
+Data handling:
+NumPy and Pandas for arrays and tabular data, CSV files for metadata, and Pillow for image
+loading and validation.
+Machine learning:
+PyTorch, Hugging Face Transformers, CLIP ViT-B/32, and Sentence Transformers for image
+and text embedding generation.
+Evaluation:
+NumPy and Scikit-learn similarity functions, benchmark scripts, integrity checks, and chart-
+generation utilities.
+
+                                                        4
+3.4 Project Work: Image Retrieval Benchmark
+
+3.4.1 Problem Definition and Dataset
+
+In this project, I investigated which representation best supports semantic retrieval over restau-
+rant images. The benchmark contains 103 images from six restaurant categories and 25 prompts
+covering food, ambience, and dining experiences.
+
+                               Table 3.2: Dataset and query distribution
+
+Image group               Count Query category Count
+
+A2B                             15 Food               15
+
+Absolute Barbecues              19 Ambience           5
+
+Dindigul Thalappakatti          25 Dining experience  5
+
+Murugan Idli Shop               8
+
+Sangeetha Veg Restaurant 19
+
+Southern Spice                  17
+
+Total                           103 Total             25
+
+3.4.2 Methodology and Workflow
+
+I first collected, organized, and validated the images. I then prepared three representation
+strategies. Direct image vectors were generated with openai/clip-vit-base-patch32.
+The method labelled "Manual" used 103 curated image-specific descriptions stored in
+metadata/manual_captions.csv. Both these selected captions and the stored VLM
+captions were embedded with sentence-transformers/all-MiniLM-L6-v2, producing
+384-dimensional vectors. For the VLM approach, I used the caption dataset stored in
+metadata/vlm_captions.csv. Each representation was evaluated with cosine similarity,
+Euclidean distance, and dot-product scoring.
+
+Image           Validation and Embedding Retrieval and
+Dataset
+                Metadata            Generation Evaluation
+
+                                                          Metrics, Charts,
+                                                             and Report
+
+                           Figure 3.1: Image retrieval benchmark workflow
+
+    The embedding shapes were 103 × 512 for CLIP and 103 × 384 for both caption-based
+methods. All saved path lists contained 103 entries and were checked for alignment. The 25
+
+                                                        5
+queries in metadata/benchmark_queries.csv comprise 15 food, five ambience, and five
+dining-experience prompts. Retrieval effectiveness was measured using Top-1, Top-3, Top-5
+accuracy, and MRR.
+
+3.4.3 Similarity and Evaluation Metrics
+
+cos(x, y) = x · y ,            d(x, y) =   n                (3.1)
+               xy                                           (3.2)
+                                             (xi - yi)2,
+                        n
+                                          i=1
+     x · y = xiyi,
+                               MRR =      1 |Q| 1        .
+                       i=1
+                                          |Q| i=1 ranki
+
+Top-k accuracy records whether a relevant result appears among the first k retrieved images.
+MRR gives greater weight to a relevant result appearing near the top of the ranked list.
+
+    To evaluate retrieval consistently, I created a reproducible relevance set for every query.
+The evaluation script tokenized each query and compared it with the available captions, image
+paths, and assigned query category. An image was considered relevant when it matched the
+query category with a token-overlap score of at least 0.20, or achieved a score of at least 0.45
+across categories. Exact phrase matches and filename matches received additional scores of
+0.20 and 0.10. When no image passed these conditions, the script selected up to three of the
+highest-scoring images from the same category. This ensured that all three retrieval approaches
+were evaluated using the same queries and relevance rules.
+
+3.4.4 Implementation and Validation
+
+I organized the pipeline into separate scripts for image validation, caption preparation, embed-
+ding generation, method evaluation, and report creation. Each stage produced a saved artifact
+so that later stages could be rerun without repeating the entire workflow. Image paths were
+stored alongside every embedding matrix, allowing the evaluator to map ranked vectors back
+to their source files. Batch processing reduced memory pressure during embedding generation,
+while NumPy arrays provided compact storage and efficient numerical operations. Outputs
+were separated into metadata, embeddings, per-query results, aggregate metrics, charts, and
+integrity-check summaries.
+
+    Before interpreting the retrieval scores, I validated every generated artifact. The checks
+confirmed that the dataset contained 103 images the CLIP matrix had shape 103 × 512 both
+caption matrices had shape 103 × 384 and every saved path list contained 103 entries. The
+path order also matched across the three methods, with no missing dataset files or embedding
+entries. These checks were important because even a one-row path mismatch could associate a
+similarity score with the wrong image and invalidate the evaluation.
+
+                            6
+3.4.5 Results and Discussion
+
+        Table 3.3: All method­metric benchmark combinations
+
+Method  Metric                Top-1 (%) Top-3 (%) Top-5 (%) MRR
+
+CLIP    Cosine                36  52  72 0.5057
+
+CLIP    Euclidean             24  48  52 0.3945
+
+CLIP    Dot product 40            60  76 0.5351
+
+Manual captions Cosine        80  84  88 0.8362
+
+Manual captions Euclidean     72  76  84 0.7612
+
+Manual captions Dot product 68    80  88 0.7652
+
+VLM captions Cosine           64  68  76 0.6952
+
+VLM captions Euclidean        64  72  72 0.6908
+
+VLM captions Dot product 64       68  76 0.6894
+
+The embedding indexes now store raw, unnormalized model outputs. L2 normalization is ap-
+plied only by the cosine scorer Euclidean distance and dot product operate directly on raw
+vectors. The resulting rankings are therefore distinct: for example, CLIP Top-1 ranges from
+24% with Euclidean distance to 40% with dot product, while Manual captions range from 68%
+with dot product to 80% with cosine similarity.
+
+    Manual-caption embeddings achieved the strongest Top-1 accuracy (80%) and MRR
+(0.8362), followed by VLM-caption embeddings with 64% Top-1 accuracy and 0.6952
+MRR. Direct CLIP embeddings obtained 36% Top-1 accuracy and 0.5057 MRR. The
+44-percentage-point difference between the manual-caption and CLIP Top-1 results indicates
+that the updated image-specific descriptions aligned closely with many detailed benchmark
+prompts. At Top-3, the methods achieved 84%, 68%, and 52% respectively. At Top-5, Manual
+captions reached 88%, followed by VLM at 76% and CLIP at 72%.
+
+    The Top-5 results also show why multiple evaluation measures are useful. Top-1 accuracy
+and MRR reveal how consistently each approach places a relevant image near the beginning of
+the ranked list. For an interactive search system, these early positions are particularly important
+because users typically inspect the first few results. Overall, the results show that caption-based
+representations handled detailed restaurant queries more effectively, while CLIP remained a
+useful direct visual-search baseline.
+
+Metric Interpretation
+
+For a controlled representation comparison, the following interpretation uses the cosine slice.
+Because the benchmark contains 25 queries, every successful query contributes four percentage
+points to Top-k accuracy. CLIP returned a relevant image at rank 1 for 9 queries, within the first
+
+                                                        7
+3 positions for 13 queries, and within the first 5 positions for 18 queries. The manual-caption
+method achieved the corresponding targets for 20, 21, and 22 queries, while the VLM-caption
+method achieved them for 16, 17, and 19 queries.
+
+                 Table 3.4: Successful query counts and improvement over CLIP
+
+Method           Top-1 count Top-3 count Top-1 gain MRR gain
+
+CLIP              9/25     13/25    Baseline  Baseline
+Manual captions  20/25     21/25  +44 points  +0.3305
+VLM captions     16/25     17/25  +28 points  +0.1895
+
+    MRR summarizes how early the first relevant image appears across all queries. A value
+closer to 1 indicates that relevant images are usually placed near the top. The manual-caption
+MRR of 0.8362 was 0.3305 higher than the CLIP baseline, while the VLM-caption MRR of
+0.6952 was 0.1895 higher. These values confirm that the main benefit of caption-based retrieval
+appeared in the earliest ranking positions.
+
+                        8
+3.4.6 Sample Retrieval Outcomes and Failure Analysis
+
+Table 3.5 gives the first relevant rank for three representative queries. Explicit dish terminol-
+ogy helped the caption methods in the first two examples. "Kothu Parotta with salna" remained
+difficult for all approaches. These examples provide a practical view of how the three represen-
+tations behaved for detailed dish queries.
+
+                Table 3.5: First relevant rank for selected queries (cosine ranking)
+
+Query                     CLIP Manual captions VLM captions
+
+Spicy Mutton Sukka        4     1                 1
+
+Creamy Paneer Butter Masala 17  1                 1
+
+Kothu Parotta with salna  5     2                 2
+
+       Figure 3.2: Retrieval performance summary
+
+                 Figure 3.3: Category-wise Top-1 accuracy and MRR comparison
+
+    Under raw dot-product scoring, VLM captions led food retrieval at 93.3% Top-1 accuracy
+versus 80.0% for Manual captions. Manual captions led ambience retrieval at 60.0%, while
+
+                                                        9
+VLM obtained 0%. Both caption methods reached 40.0% Top-1 for dining-experience queries,
+but Manual achieved the higher MRR (0.5128 versus 0.4569). These differences show that
+vector magnitude now influences dot-product ranking as intended, while manually written de-
+scriptions remain especially useful for subjective ambience and context.
+
+                                                       10
+Chapter 4: Learning Outcomes
+
+4.1 Technical and Engineering Learning
+
+The internship strengthened understanding of computer vision fundamentals, image embed-
+ding generation, CLIP implementation, feature extraction, vector embeddings, similarity search,
+benchmark evaluation, dataset preparation, and Python programming. Engineering concepts ap-
+plied during the project included machine-learning pipelines, feature engineering, vector-space
+representation, retrieval systems, similarity metrics, benchmarking methodology, data valida-
+tion, and experimental analysis.
+
+    A major learning outcome was understanding that model quality cannot be judged from a
+few retrieved examples. A controlled benchmark requires a fixed dataset, defined queries, con-
+sistent preprocessing, relevant evaluation measures, and integrity checks. Comparing multiple
+representations under the same conditions made the conclusions more reliable. The work also
+helped me understand the distinction between representation quality and ranking-metric choice.
+The final pipeline stores raw vectors and applies normalization only inside cosine scoring. This
+preserved the mathematical distinction among cosine similarity, raw dot product, and Euclidean
+distance, and the different benchmark results demonstrated how vector magnitude affects the
+latter two metrics.
+
+    I also learned the importance of defining relevance rules before running an evaluation. Us-
+ing one consistent relevance set for every method allowed me to compare the results fairly and
+reproduce the same measurements whenever the experiment was rerun. This experience im-
+proved my understanding of benchmark design, result validation, and the careful interpretation
+of retrieval metrics.
+
+4.2 Software and Research Skills
+
+Practical experience was gained with Python, NumPy, Pandas, Pillow, PyTorch, Hugging Face
+Transformers, CLIP, Scikit-learn, Git, and GitHub. The work also improved the ability to read
+model documentation, organize experiments, interpret numerical metrics, generate clear visual-
+izations, and convert experimental results into a structured technical report.
+
+4.3 Professional Skills and Industrial Exposure
+
+The internship developed team collaboration, problem solving, research methodology, time
+management, presentation skills, technical documentation, and communication with mentors.
+Periodic mentor reviews encouraged concise progress reporting, early identification of issues,
+and iterative improvement of the implementation and evaluation process.
+
+                                                       11
+Chapter 5: Challenges and Suggestions
+
+5.1 Challenges Faced and Solutions
+
+  1. Organizing the image collection: I introduced a consistent folder structure, generated
+      metadata, and used automated validation scripts.
+
+  2. Slow embedding generation on CPU: I optimized preprocessing and used batch-oriented
+      embedding generation where supported.
+
+  3. Memory management: I processed images in controlled batches and stored intermediate
+      arrays efficiently.
+
+  4. Selecting similarity measures: I implemented cosine similarity, dot product, and Eu-
+      clidean distance and evaluated them under the same benchmark.
+
+  5. Invalid or corrupted image files: I used Pillow-based validation and removed unreadable
+      files before generating embeddings.
+
+  6. Interpreting retrieval quality: I used Top-k accuracy, MRR, per-category results, charts,
+      and integrity checks instead of relying only on visual inspection.
+
+5.2 Suggestions
+
+Future work can use a larger and more diverse dataset, obtain independent human relevance
+judgments, and evaluate stronger multimodal models. Hybrid image-text representations may
+combine the visual strength of CLIP with the semantic detail of captions. For future interns,
+maintaining a weekly activity log, validating data before long model runs, committing code
+regularly, and discussing evaluation criteria early with mentors would make the project more
+efficient.
+
+5.3 Limitations
+
+The present project uses 103 restaurant images and 25 benchmark queries. Future versions can
+expand the dataset with more restaurants, cuisines, image conditions, and query styles. Human
+relevance ratings can also be added to complement the current automated relevance rules. Since
+the dataset focuses on restaurant images, the same workflow can later be tested on other domains
+such as retail products, travel destinations, and general visual search. Statistical significance
+testing and confidence intervals can be included when the benchmark is expanded.
+
+                                                       12
+Chapter 6: Conclusion
+
+The internship at Zipydo Technologies Pvt. Ltd. provided valuable industrial exposure to arti-
+ficial intelligence, computer vision, and semantic information retrieval. The project progressed
+from dataset preparation and validation to embedding generation, similarity search, benchmark
+evaluation, visualization, and reporting. It demonstrated how academic concepts such as vector
+representations and similarity metrics are applied in a structured AI development workflow.
+
+    The benchmark results showed that caption-based representations performed better than di-
+rect CLIP image embeddings for the selected restaurant queries. The manual-caption method
+achieved the highest Top-1 accuracy and MRR, followed by the VLM-caption method, while all
+three approaches achieved the same Top-5 accuracy. Beyond the numerical results, the intern-
+ship improved programming, experimentation, documentation, teamwork, communication, and
+presentation skills. The experience provides a useful foundation for future work in computer
+vision, multimodal AI, and production-oriented machine learning.
+
+                                                       13
+References
+
+  [1] A. Radford et al., "Learning Transferable Visual Models From Natural Language Supervi-
+       sion," in Proceedings of the 38th International Conference on Machine Learning, PMLR
+       139, pp. 8748­8763, 2021. https://proceedings.mlr.press/v139/radford21a.
+       html (accessed 15 July 2026).
+
+  [2] N. Reimers and I. Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese
+       BERT-Networks," in Proceedings of EMNLP-IJCNLP, pp. 3982­3992, 2019. https:
+       //aclanthology.org/D19-1410/ (accessed 15 July 2026).
+
+  [3] Hugging Face, "Transformers Documentation," https://huggingface.co/docs/
+       transformers/ (accessed 15 July 2026).
+
+  [4] Sentence Transformers, "Documentation," https://www.sbert.net/ (accessed 15
+       July 2026).
+
+  [5] Scikit-learn Developers, "Pairwise Metrics, Affinities and Kernels," https:
+       //scikit-learn.org/stable/modules/metrics.html (accessed 15 July 2026).
+
+  [6] Zipydo Technologies Pvt. Ltd., "Zipydo," official company website, https://zipydo.
+       com (accessed 15 July 2026).
+
+  [7] Prajeeth H, "Multimodal Image Retrieval Benchmark," GitHub repository,
+       https://github.com/Prajeeth-12/multimodal-image-retrieval-benchmark
+       (accessed 15 July 2026).
+
+                                                       14
+

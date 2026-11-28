@@ -1,0 +1,4 @@
+method,cosine,euclidean,dot_product
+CLIP,0.36,0.24,0.4
+Manual,0.8,0.72,0.68
+VLM,0.64,0.64,0.64
